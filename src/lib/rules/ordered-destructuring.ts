@@ -1,7 +1,6 @@
-import type { AST as Ast, Rule } from "eslint";
+import type { Rule } from "eslint";
 import type {
     AssignmentProperty,
-    BaseNode,
     ObjectPattern,
     RestElement,
 } from "estree";
@@ -88,18 +87,8 @@ function create(context: Rule.RuleContext): Rule.RuleListener {
                 if (currentExpression.type !== "Identifier" || nextExpression.type !== "Identifier") {
                     break;
                 }
-                let currentName = currentExpression.name;
-                let nextName = nextExpression.name;
-                if (cfg.ignoreCase) {
-                    currentName = currentName.toLocaleLowerCase();
-                    nextName = nextName.toLocaleLowerCase();
-                }
                 if (stringCompare(currentExpression.name, nextExpression.name, sortConfig) > 0) {
-                    let program = currentExpression as unknown as BaseNode & Rule.NodeParentExtension;
-                    while (program.type !== "Program") {
-                        program = program.parent;
-                    }
-                    const programTokens = (program as unknown as Ast.Program).tokens;
+                    const programTokens = context.sourceCode.ast.tokens;
 
                     context.report({
                         messageId: "sortPropsInObjectPattern",

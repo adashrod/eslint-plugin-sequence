@@ -1,10 +1,13 @@
+/* global console */
 /* eslint-disable @typescript-eslint/no-floating-promises */
-import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 
 import { parse } from "@typescript-eslint/parser";
 import { RuleTester } from "eslint";
 
 import orderedImportMembersRule from "@adashrodEps/lib/rules/ordered-import-members";
+import { resetDeprecationWarnings } from "@adashrodEps/lib/rules/util/deprecation";
 
 const esRuleTester = new RuleTester({
     languageOptions: {
@@ -69,16 +72,6 @@ describe("ordered-import-members ES", () => {
                     messageId: "sortMembersAlphabetically",
                 }],
                 output: `import { alphaFun, bravoFun, charlieFun, Delta, Echo, Foxtrot } from "alphabet";`,
-            }, {
-                code: `import {\n` +
-                    `Bravo, // second letter\n` +
-                    `Delta,\n` +
-                    `// Alpha,\n` +
-                    `Charlie } from "alphabet";`,
-                options: [{sortSpecifiersWithComments: false}],
-                errors: [{
-                    messageId: "sortMembersAlphabetically",
-                }],
             }, {
                 code: `import {\n` +
                     `Bravo, // second letter\n` +
@@ -158,6 +151,59 @@ const tsRuleTester = new RuleTester({
     languageOptions: {
         parser: { parse },
     },
+});
+
+describe("ordered-import-members deprecated option", () => {
+    beforeEach(() => {
+        resetDeprecationWarnings();
+    });
+
+    /**
+     * Runs a function while capturing everything written with console.warn
+     *
+     * @param fn the function to run
+     * @returns the captured warning messages
+     */
+    function captureWarnings(fn: () => void): string[] {
+        const original = console.warn;
+        const messages: string[] = [];
+        console.warn = (...args: unknown[]): void => {
+            messages.push(args.map(String).join(" "));
+        };
+        try {
+            fn();
+        } finally {
+            console.warn = original;
+        }
+        return messages;
+    }
+
+    it("warns when the deprecated sortSpecifiersWithComments option is used", () => {
+        const warnings = captureWarnings(() => {
+            esRuleTester.run("ordered-import-members", orderedImportMembersRule, {
+                valid: [{
+                    code: `import { Alpha, Bravo } from "alphabet";`,
+                    options: [{sortSpecifiersWithComments: true}],
+                }],
+                invalid: [],
+            });
+        });
+        assert.equal(warnings.length, 1);
+        assert.match(warnings[0], /sortSpecifiersWithComments.*deprecated/);
+    });
+
+    it("does not warn when the deprecated option is absent", () => {
+        const warnings = captureWarnings(() => {
+            esRuleTester.run("ordered-import-members", orderedImportMembersRule, {
+                valid: [{
+                    code: `import { Alpha, Bravo } from "alphabet";`,
+                    options: [{ignoreCase: true}],
+                }],
+                invalid: [],
+            });
+        });
+        assert.deepEqual(warnings, []);
+    });
 });
 
 describe("ordered-import-members TS", () => {

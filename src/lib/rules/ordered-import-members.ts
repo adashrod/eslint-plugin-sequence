@@ -4,6 +4,7 @@ import type {
     Program,
 } from "estree";
 
+import { warnDeprecatedOnce } from "@adashrodEps/lib/rules/util/deprecation";
 import { initializeConfig } from "@adashrodEps/lib/rules/util/eslint";
 import { fixUnsortedKeysWithComments } from "@adashrodEps/lib/rules/util/fix";
 import { stringCompare } from "@adashrodEps/lib/rules/util/strings";
@@ -11,12 +12,10 @@ import { GenericImportSpecifier } from "@adashrodEps/lib/rules/util/types";
 
 type Config = {
     ignoreCase: boolean;
-    sortSpecifiersWithComments: boolean;
 };
 
 const DEFAULT_PROPERTIES: Config = {
     ignoreCase: false,
-    sortSpecifiersWithComments: false,
 };
 
 /**
@@ -39,9 +38,10 @@ const meta: Rule.RuleMetaData = {
                 type: "boolean",
                 default: DEFAULT_PROPERTIES.ignoreCase,
             },
+            // deprecated: no longer has any effect, comments are always handled when fixing. Still accepted so that
+            // existing configurations remain valid.
             sortSpecifiersWithComments: {
                 type: "boolean",
-                default: DEFAULT_PROPERTIES.sortSpecifiersWithComments,
             },
         },
         additionalProperties: false,
@@ -58,6 +58,13 @@ const meta: Rule.RuleMetaData = {
 function create(context: Rule.RuleContext): Rule.RuleListener {
     const cfg = initializeConfig(context.options, DEFAULT_PROPERTIES),
         sourceCode = context.sourceCode;
+
+    if (context.options.length > 0 && "sortSpecifiersWithComments" in context.options[0]) {
+        warnDeprecatedOnce("ordered-import-members:sortSpecifiersWithComments",
+            "sequence/ordered-import-members: the \"sortSpecifiersWithComments\" option is deprecated and " +
+            "has no effect; comments are always handled when fixing. Remove it from your configuration. " +
+            "It will be removed in a future release.");
+    }
 
     /**
      * Comparares ImportSpecifiers by name, honoring the value of ignoreCase
@@ -121,14 +128,12 @@ function create(context: Rule.RuleContext): Rule.RuleListener {
                             (sourceCode.getCommentsBefore(specifier).length > 0) ||
                                 sourceCode.getCommentsAfter(specifier).length > 0);
                         if (specifiersHaveComments) {
-                            return cfg.sortSpecifiersWithComments ?
-                                fixUnsortedKeysWithComments(
-                                    fixer,
-                                    importSpecifiers,
-                                    (node.parent as Program as Ast.Program).tokens,
-                                    sourceCode,
-                                    { ignoreCase: cfg.ignoreCase, natural: false }) :
-                                null;
+                            return fixUnsortedKeysWithComments(
+                                fixer,
+                                importSpecifiers,
+                                (node.parent as Program as Ast.Program).tokens,
+                                sourceCode,
+                                { ignoreCase: cfg.ignoreCase, natural: false });
                         }
                         return fixSimpleSpecifiers(fixer, importSpecifiers);
                     },

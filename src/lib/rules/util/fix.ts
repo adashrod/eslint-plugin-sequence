@@ -60,13 +60,12 @@ export function fixUnsortedKeysWithComments(
         throw new Error("no `}` found at end of property/specifier list");
     }
     let endToken = closingBraceToken;
-    let trailingCommaToken = null;
     let addTrailingCommaBeforeSort = false;
     if (restOperatorToken !== null) {
         // if there's a rest operator, it should be kept in place; this also means there's no trailing comma
         endToken = endToken.range[0] < restOperatorToken.range[0] ? endToken : restOperatorToken;
     } else {
-        trailingCommaToken = findPunctuatorBetween(tokens,
+        const trailingCommaToken = findPunctuatorBetween(tokens,
             keys[keys.length - 1].range![1],
             closingBraceToken.range[0],
             ",");

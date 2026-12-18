@@ -1,12 +1,13 @@
+import path from "node:path";
+import { fileURLToPath as fileUrlToPath } from "node:url";
+
 import { FlatCompat } from "@eslint/eslintrc";
 import js from "@eslint/js";
-import stylistic from "@stylistic/eslint-plugin-ts";
+import stylistic from "@stylistic/eslint-plugin";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import noRelativeImportPaths from "eslint-plugin-no-relative-import-paths";
 import sequence from "eslint-plugin-sequence";
-import path from "node:path";
-import { fileURLToPath as fileUrlToPath } from "node:url";
 
 const __filename = fileUrlToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,7 +22,7 @@ export default [
     js.configs.recommended,
     {
         plugins: {
-            "@stylistic/ts": stylistic,
+            "@stylistic": stylistic,
             "@typescript-eslint": typescriptEslint,
             "no-relative-import-paths": noRelativeImportPaths,
             sequence,
@@ -63,9 +64,7 @@ export default [
             "sequence/logical-expression-complexity": ["warn", {
                 maxHeight: 3,
             }],
-            "sequence/ordered-import-members": ["error", {
-                sortSpecifiersWithComments: true,
-            }],
+            "sequence/ordered-import-members": "error",
             "sequence/ordered-imports-by-path": ["error", {
                 groups: [
                     "node:.*",
@@ -83,27 +82,27 @@ export default [
                 },
             ],
 
-            "@stylistic/ts/brace-style": ["error", "1tbs", {
+            "@stylistic/brace-style": ["error", "1tbs", {
                 allowSingleLine: true,
             }],
-            "@stylistic/ts/comma-dangle": ["error", "always-multiline"],
-            "@stylistic/ts/comma-spacing": "error",
-            "@stylistic/ts/func-call-spacing": "error",
-            "@stylistic/ts/indent": ["error", 4],
-            "@stylistic/ts/key-spacing": "error",
-            "@stylistic/ts/keyword-spacing": "error",
-            "@stylistic/ts/quotes": ["error", "double", {
-                allowTemplateLiterals: true,
+            "@stylistic/comma-dangle": ["error", "always-multiline"],
+            "@stylistic/comma-spacing": "error",
+            "@stylistic/function-call-spacing": "error",
+            "@stylistic/indent": ["error", 4],
+            "@stylistic/key-spacing": "error",
+            "@stylistic/keyword-spacing": "error",
+            "@stylistic/quotes": ["error", "double", {
+                allowTemplateLiterals: "always",
             }],
-            "@stylistic/ts/semi": "error",
-            "@stylistic/ts/space-before-blocks": "error",
-            "@stylistic/ts/space-before-function-paren": ["error", {
+            "@stylistic/semi": "error",
+            "@stylistic/space-before-blocks": "error",
+            "@stylistic/space-before-function-paren": ["error", {
                 anonymous: "never",
                 named: "never",
                 asyncArrow: "always",
             }],
-            "@stylistic/ts/space-infix-ops": "error",
-            "@stylistic/ts/type-annotation-spacing": "error",
+            "@stylistic/space-infix-ops": "error",
+            "@stylistic/type-annotation-spacing": "error",
 
             "@typescript-eslint/explicit-function-return-type": "error",
             "@typescript-eslint/explicit-member-accessibility": "error",

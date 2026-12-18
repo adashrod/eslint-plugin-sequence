@@ -50,8 +50,7 @@ import sequence from "eslint-plugin-sequence";
             ],
             "sequence/ordered-import-members": [
                 "error", {
-                    ignoreCase: true,
-                    sortSpecifiersWithComments: true
+                    ignoreCase: true
                 }
             ],
             "sequence/strict-camel-case": [
@@ -82,3 +81,5 @@ import sequence from "eslint-plugin-sequence";
 ## Compatibility
 
 As of version `1.0.0`, the plugin requires `eslint` peer `9.x`. To use with older versions of `eslint`, use version `0.7.0`.
+
+As of version `2.0.0`, the plugin requires `eslint` peer `10.x`. To use with `eslint` 9, use version `1.2.2`.

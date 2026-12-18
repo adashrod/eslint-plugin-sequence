@@ -1,6 +1,6 @@
 import console from "node:console";
 
-import type { Rule } from "eslint";
+import type { Rule, Scope } from "eslint";
 import type {
     Identifier,
     ImportDeclaration,
@@ -304,7 +304,7 @@ function create(context: Rule.RuleContext): Rule.RuleListener {
 
     function buildNodePath(node: Rule.Node): string {
         const path: unknown[] = [];
-        let n = node;
+        let n: Rule.Node | null = node;
         while (n !== null && n !== undefined) {
             path.unshift(n.type);
             n = n.parent;
@@ -318,7 +318,7 @@ function create(context: Rule.RuleContext): Rule.RuleListener {
      * @param suggestion  suggested replacement, null if none possible
      * @param debugMsg    message that gets appended to the error if debug logging is enabled
      */
-    function report(node: Identifier | PrivateIdentifier, suggestion: string | null, debugMsg: string): void {
+    function report(node: Identifier | PrivateIdentifier | Scope.Reference["identifier"], suggestion: string | null, debugMsg: string): void {
         if (!node.range) {
             return;
         }
@@ -377,7 +377,7 @@ function create(context: Rule.RuleContext): Rule.RuleListener {
 
             // references to vars after declaration
             for (const reference of variable.references) {
-                if (reference.init) {
+                if (reference.init === true) {
                     // this is a reference to the var initialization, but the name was already checked at the top
                     // of the outer loop, so skip
                     continue;

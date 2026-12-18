@@ -19,8 +19,7 @@ example configuration:
 "rules": {
     "sequence/ordered-import-members": [
         "error", {
-            "ignoreCase": true,
-            "sortSpecifiersWithComments": true
+            "ignoreCase": true
         }
     ],
     ...
@@ -40,22 +39,13 @@ default: `false`
 
 `true`: sorting is done in a case-insensitive manner, e.g. `import { A, b, c, D, E } from "letters";`
 
-## sortSpecifiersWithComments (deprecated)
------------------------------
+# Fixing
 
-#### This configuration will be removed in a future release and treated as always `true`.
-
-type: `boolean`
-
-default: `false`
-
-Note: this parameter only affects behavior when using `--fix`. It doesn't change anything about how errors/warnings are reported.
+Note: fixing only affects behavior when using `--fix`. It doesn't change anything about how errors/warnings are reported.
 
 Using the fix can cause odd whitespace rearrangement, but does not attempt to fix indentation. It can also cause trailing commas to be inserted after the list of members. Fixing whitespace and removing trailing commas (if desired) should be left to a [lint rule](https://eslint.style/rules/default/comma-dangle) or a [formatter](https://github.com/prettier/prettier).
 
-`false`: when using `--fix`, import members are rearranged if there are no surrounding comments.
-
-`true`: when using `--fix`, import members are rearranged even if there are surrounding comments
+When using `--fix`, import members are rearranged even if there are surrounding comments.
 
 Comments are treated as being attached to a preceding member and are moved together with that member. No attempt is made to alphabetize comment content.
 
