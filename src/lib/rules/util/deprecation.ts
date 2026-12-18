@@ -3,7 +3,7 @@
 const warnedKeys = new Set<string>();
 
 /**
- * Prints a deprecation warning, but only the first time it is requested for a given key in this process. ESLint
+ * Prints a deprecation warning, but only the first time it is requested for a given key in this process. EsLint
  * creates a new rule instance for every linted file, so without this the same warning would repeat for each file.
  *
  * @param key a unique identifier for the deprecation, e.g. "ordered-import-members:sortSpecifiersWithComments"
