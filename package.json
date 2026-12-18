@@ -20,7 +20,7 @@
         "@typescript-eslint/rule-tester": "^8.76.0",
         "eslint": "^10.17.0",
         "eslint-plugin-no-relative-import-paths": "^1.6.1",
-        "eslint-plugin-sequence": "^1.2.2",
+        "eslint-plugin-sequence": "^2.0.0",
         "ts-node": "^10.9.2",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.76.0"
